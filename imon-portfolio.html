@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Imon | Civil Engineering Student</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light dark;
+  --paper:#eef1f2; --ink:#1c2a35; --steel:#5a6a76; --line:#c9d1d6; --hivis:#e6b422; --card:#f8fafb;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --paper:#12191f; --ink:#e8edf0; --steel:#9aaab5; --line:#2b3841; --hivis:#f0c13a; --card:#18222a; }
+}
+:root[data-theme="dark"]{ --paper:#12191f; --ink:#e8edf0; --steel:#9aaab5; --line:#2b3841; --hivis:#f0c13a; --card:#18222a; }
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.65 Newsreader,Georgia,serif}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--hivis);outline-offset:3px}
+.wrap{max-width:760px;margin:0 auto;padding:0 22px}
+h1,h2,h3{font-family:Archivo,"Helvetica Neue",Arial,sans-serif;line-height:1.1;margin:0}
+nav{display:flex;gap:22px;justify-content:flex-end;padding:20px 0;font:500 15px Archivo,Arial,sans-serif}
+nav a{text-decoration:none;color:var(--steel)}
+nav a:hover{color:var(--ink)}
+.hero{padding:36px 0 56px;border-bottom:1px solid var(--line)}
+.hero h1{font-size:clamp(44px,11vw,84px);font-weight:800;letter-spacing:-.02em}
+.hero p{max-width:34em;font-size:20px;color:var(--steel);margin:18px 0 0}
+.truss{width:100%;height:auto;margin-top:34px;color:var(--ink)}
+.truss .joint{fill:var(--hivis);stroke:var(--ink);stroke-width:1.5}
+.truss line,.truss polyline{stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round}
+.truss .ground{stroke:var(--steel);stroke-dasharray:5 6;stroke-width:1.5}
+section{padding:52px 0;border-bottom:1px solid var(--line)}
+h2{font-size:28px;font-weight:800;margin-bottom:18px}
+.grid{display:grid;gap:16px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--hivis);padding:18px 18px 20px;border-radius:4px}
+.card h3{font-size:18px;margin-bottom:8px}
+.card p{margin:0;font-size:16px;color:var(--steel);line-height:1.55}
+.tags{display:flex;flex-wrap:wrap;gap:10px;padding:0;margin:0;list-style:none}
+.tags li{border:1px solid var(--line);background:var(--card);padding:5px 14px;border-radius:999px;font:500 15px Archivo,Arial,sans-serif}
+.btn{display:inline-block;margin-top:8px;padding:12px 22px;background:var(--hivis);color:#1c2a35;font:800 16px Archivo,Arial,sans-serif;text-decoration:none;border-radius:4px}
+.btn:hover{filter:brightness(1.07)}
+footer{padding:28px 0 40px;color:var(--steel);font-size:15px}
+.lab{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:18px}
+.lab svg{width:100%;height:auto;display:block}
+.lab .cable{stroke:var(--ink);stroke-width:3;fill:none}
+.lab .span{stroke:var(--steel);stroke-width:1.5;stroke-dasharray:5 6}
+.lab .post{stroke:var(--steel);stroke-width:6;stroke-linecap:round}
+.lab .hanger{stroke:var(--hivis);stroke-width:2}
+.lab .dim{stroke:var(--hivis);stroke-width:2}
+.lab text{fill:var(--steel);font:500 14px Archivo,Arial,sans-serif}
+.ctl{display:grid;gap:14px;margin-top:16px}
+@media(min-width:640px){.ctl{grid-template-columns:1fr 1fr}}
+.ctl label{display:block;font:500 15px Archivo,Arial,sans-serif}
+.ctl output{font-weight:800}
+.ctl input[type=range]{width:100%;accent-color:var(--hivis);margin-top:6px}
+.out{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.out div{border:1px solid var(--line);border-radius:4px;padding:10px 12px;font:500 14px Archivo,Arial,sans-serif;color:var(--steel)}
+.out strong{display:block;font-size:24px;font-weight:800;color:var(--ink)}
+#insight{margin:16px 0 0;font-size:16px;color:var(--steel)}
+.tgl{background:none;border:1px solid var(--line);color:var(--steel);border-radius:999px;padding:2px 12px;font:500 14px Archivo,Arial,sans-serif;cursor:pointer}
+.tgl:hover{color:var(--ink)}
+.tgl:focus-visible{outline:3px solid var(--hivis);outline-offset:3px}
+nav{align-items:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav aria-label="Main">
+    <a href="#about">About</a><a href="#projects">Projects</a><a href="#lab">Try it</a><a href="#skills">Skills</a><a href="#contact">Contact</a><button class="tgl" id="tgl" type="button" aria-label="Switch light or dark theme">Theme</button>
+  </nav>
+
+  <header class="hero">
+    <h1>Hi, I’m Imon.</h1>
+    <p>I’m a civil engineering student who likes to see how things stand up, and to build useful things along the way.</p>
+    <svg class="truss" viewBox="0 0 700 150" role="img" aria-label="Line drawing of a simple roof truss">
+      <line class="ground" x1="0" y1="128" x2="700" y2="128"/>
+      <polyline points="60,120 350,24 640,120 60,120"/>
+      <polyline points="60,120 205,72 205,120"/>
+      <polyline points="205,72 350,120 350,24"/>
+      <polyline points="350,120 495,72 495,120"/>
+      <line x1="495" y1="72" x2="640" y2="120"/>
+      <circle class="joint" cx="60" cy="120" r="7"/><circle class="joint" cx="205" cy="72" r="7"/>
+      <circle class="joint" cx="350" cy="24" r="7"/><circle class="joint" cx="495" cy="72" r="7"/>
+      <circle class="joint" cx="640" cy="120" r="7"/><circle class="joint" cx="350" cy="120" r="7"/>
+    </svg>
+  </header>
+
+  <section id="about">
+    <h2>About me</h2>
+    <p>I’m studying for a BSc in Civil Engineering. I enjoy design work, structures, and the practical side of workshop projects. Outside class I’m learning Python and Excel so I can handle engineering calculations faster and with fewer mistakes.</p>
+    <p>Edit this paragraph with your own story: where you’re from, what got you into engineering, and what you want to build.</p>
+  </section>
+
+  <section id="projects">
+    <h2>Things I’m working on</h2>
+    <div class="grid">
+      <article class="card"><h3>Maisonette design</h3><p>A 2-storey, 4-bedroom house on a 100 × 100 ft plot, from site plan to schematic layouts.</p></article>
+      <article class="card"><h3>Cable structures</h3><p>Studying how cables carry point loads and uniform loads, including the parabola shape.</p></article>
+      <article class="card"><h3>Python for engineers</h3><p>Small command-line tools like unit converters and beam calculators, built step by step.</p></article>
+    </div>
+  </section>
+
+  <section id="lab">
+    <h2>Try it: a loaded cable</h2>
+    <p>A cable carries a load evenly along a 10 m span. Drag the sliders to see how the shape and the forces change.</p>
+    <div class="lab">
+      <svg viewBox="0 0 700 300" role="img" aria-label="Cable hanging between two posts">
+        <line class="span" x1="60" y1="40" x2="640" y2="40"/>
+        <line class="post" x1="60" y1="30" x2="60" y2="290"/>
+        <line class="post" x1="640" y1="30" x2="640" y2="290"/>
+        <g id="hangers"></g>
+        <polyline id="cable" class="cable" points=""/>
+        <line id="dim" class="dim" x1="350" y1="40" x2="350" y2="40"/>
+        <text id="dimtxt" x="360" y="36">sag</text>
+        <text x="60" y="20">10 m span</text>
+      </svg>
+      <div class="ctl">
+        <label for="w">Load: <output id="wo">6</output> kN/m<input id="w" type="range" min="1" max="20" step="1" value="6"></label>
+        <label for="s">Sag: <output id="so">2.0</output> m<input id="s" type="range" min="0.5" max="4" step="0.1" value="2"></label>
+      </div>
+      <div class="out">
+        <div>Horizontal pull<strong id="oh">0</strong>kN</div>
+        <div>Vertical at support<strong id="ov">0</strong>kN</div>
+        <div>Max tension<strong id="ot">0</strong>kN</div>
+      </div>
+      <p id="insight"></p>
+    </div>
+  </section>
+
+  <section id="skills">
+    <h2>Skills and interests</h2>
+    <ul class="tags">
+      <li>Structural analysis</li><li>Building design</li><li>Workshop practice</li>
+      <li>Technical reporting</li><li>Python (learning)</li><li>Excel (learning)</li>
+    </ul>
+  </section>
+
+  <section id="contact" style="border-bottom:0">
+    <h2>Get in touch</h2>
+    <p>Want to collaborate, ask about a project, or just say hello?</p>
+    <a class="btn" href="mailto:your-email@example.com">Email me</a>
+  </section>
+
+  <footer>© Imon. Replace the email above with your own.</footer>
+</div>
+<script>
+(function(){
+  var L=10,X0=60,X1=640,Y0=40;
+  var w=document.getElementById('w'),s=document.getElementById('s');
+  function draw(){
+    var wv=+w.value,sv=+s.value,k=(X1-X0)/L;
+    var H=wv*L*L/(8*sv),V=wv*L/2,T=Math.sqrt(H*H+V*V);
+    var pts=[],hang='',i,x,y;
+    for(i=0;i<=40;i++){
+      x=X0+(X1-X0)*i/40;
+      y=Y0+4*sv*k*(x-X0)*(X1-x)/Math.pow(X1-X0,2);
+      pts.push(x.toFixed(1)+','+y.toFixed(1));
+      if(i%4===0&&i>0&&i<40){hang+='<line class="hanger" x1="'+x+'" y1="'+Y0+'" x2="'+x+'" y2="'+y.toFixed(1)+'"/>';}
+    }
+    document.getElementById('cable').setAttribute('points',pts.join(' '));
+    document.getElementById('hangers').innerHTML=hang;
+    var d=document.getElementById('dim'),my=Y0+sv*k;
+    d.setAttribute('y2',my.toFixed(1));
+    var t=document.getElementById('dimtxt');t.setAttribute('y',(Y0+sv*k/2+5).toFixed(1));t.textContent=sv.toFixed(1)+' m sag';
+    document.getElementById('wo').textContent=wv;
+    document.getElementById('so').textContent=sv.toFixed(1);
+    document.getElementById('oh').textContent=H.toFixed(1);
+    document.getElementById('ov').textContent=V.toFixed(1);
+    document.getElementById('ot').textContent=T.toFixed(1);
+    document.getElementById('insight').textContent=sv<1.2?'A tight, shallow cable needs a huge horizontal pull. This is why very flat cables are risky.':(sv>3?'A deep sag lowers the tension, but the cable hangs lower and needs taller supports.':'Try pulling the sag down to 0.5 m and watch the tension climb.');
+  }
+  w.addEventListener('input',draw);s.addEventListener('input',draw);draw();
+  var b=document.getElementById('tgl');
+  b.addEventListener('click',function(){
+    var r=document.documentElement,dark=r.getAttribute('data-theme')==='dark'||(r.getAttribute('data-theme')!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+    r.setAttribute('data-theme',dark?'light':'dark');
+  });
+})();
+</script>
+</body>
+</html>
