@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>🎂 A Birthday Wish</title>
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(ellipse at 50% 0%,#3a1c71 0%,#1b1040 55%,#0a0720 100%) fixed #0a0720;color:#fff;font-family:system-ui,Arial,sans-serif;text-align:center;overflow-x:hidden}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:5}
+.star{position:fixed;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw 3s infinite alternate;z-index:0}
+@keyframes tw{from{opacity:.15}to{opacity:1}}
+main{position:relative;z-index:2;padding:40px 18px 60px;max-width:520px;margin:0 auto}
+h1{font-size:clamp(28px,7vw,42px);margin:0 0 10px}
+p{margin:6px 0 14px;color:#cfc6ee}
+input{padding:12px;font-size:18px;border-radius:8px;border:0;text-align:center;width:min(260px,80%);margin:5px}
+button{margin:8px 5px 0;padding:12px 22px;font-size:17px;font-weight:700;background:#ffc933;color:#1b1040;border:0;border-radius:8px;cursor:pointer}
+button.alt{background:transparent;color:#ffc933;border:2px solid #ffc933}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#scene[hidden],#setup[hidden],#hint[hidden],#link[hidden]{display:none}
+.cake{width:min(88vw,320px);margin:46px auto 10px;transition:filter 1s}
+body.dim .cake{filter:brightness(.2)}
+body.dim{background:#04030c}
+.candles{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 14px;width:56%;margin:0 auto}
+.candle{width:10px;height:38px;background:repeating-linear-gradient(#fff 0 6px,#ff8fab 6px 12px);position:relative;margin-top:26px;cursor:pointer;border-radius:2px}
+.candle::before{content:"";position:absolute;inset:-16px -14px -4px;}
+.flame{position:absolute;left:-1px;top:-24px;width:12px;height:21px;background:radial-gradient(#fff6c8,#ffb300 60%,#ff6a00);border-radius:50% 50% 50% 50%/65% 65% 35% 35%;box-shadow:0 0 16px 5px rgba(255,170,0,.6);animation:fl .25s infinite alternate}
+@keyframes fl{from{transform:scale(1) rotate(-3deg)}to{transform:scale(1.15,1.2) rotate(4deg)}}
+.out .flame{display:none}
+.out::after{content:"";position:absolute;left:3px;top:-30px;width:4px;height:22px;background:linear-gradient(rgba(255,255,255,.5),transparent);border-radius:4px;animation:sm 1.6s forwards}
+@keyframes sm{to{opacity:0;transform:translateY(-20px)}}
+.t{margin:0 auto;border-radius:10px;position:relative}
+.t1{width:56%;height:44px;background:#ff8fab}
+.t2{width:78%;height:54px;background:#c9184a;margin-top:-2px}
+.t3{width:100%;height:64px;background:#7b1d3a;margin-top:-2px}
+.t::before{content:"";position:absolute;left:0;right:0;top:-1px;height:14px;background:radial-gradient(circle at 10px 0,#fff 9px,transparent 10px) repeat-x;background-size:20px 14px}
+.plate{width:112%;height:12px;background:#d9d3f0;border-radius:50%;margin:0 0 0 -6%}
+#card{margin-top:26px;padding:22px 20px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);opacity:0;transform:scale(.9);transition:.8s;backdrop-filter:blur(6px)}
+#card.show{opacity:1;transform:none}
+#msg{font-size:21px;line-height:1.5;min-height:3em;margin:0 0 6px;color:#fff}
+#link{width:92%;font-size:13px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+
+<main id="setup">
+  <h1>🎂 Birthday wish maker</h1>
+  <p>Create a birthday surprise to share.</p>
+  <input id="name" placeholder="Their name" maxlength="30" aria-label="Their name"><br>
+  <input id="age" type="number" min="1" max="15" placeholder="Candles (1–15)" aria-label="Number of candles"><br>
+  <button onclick="start()">Make the cake</button>
+</main>
+
+<main id="scene" hidden>
+  <h1 id="title"></h1>
+  <p id="hint">Blow out the candles. Tap each one, or use your microphone!</p>
+  <button id="mic" class="alt" onclick="useMic()">🎤 Blow for real</button>
+  <div class="cake">
+    <div class="candles" id="candles"></div>
+    <div class="t t1"></div><div class="t t2"></div><div class="t t3"></div>
+    <div class="plate"></div>
+  </div>
+  <div id="card">
+    <p id="msg"></p>
+    <button id="snd" class="alt" onclick="toggleSound()">🔊 Sound on</button>
+    <button class="alt" onclick="location.reload()">↻ Replay</button>
+    <button id="sh" onclick="share()">🔗 Share this card</button>
+    <input id="link" readonly hidden aria-label="Share link">
+  </div>
+</main>
+
+<script>
+var $ = function(id){ return document.getElementById(id); };
+var NAME = "", AGE = 0, left = 0, finished = false, soundOn = true, actx = null, micStream = null;
+var THRESH = 0.12; // microphone sensitivity: lower = easier to blow out
+
+// ---- read ?name=...&age=...&msg=... from the link ----
+var qs; try { qs = new URLSearchParams(location.search); } catch (e) { qs = new URLSearchParams(""); }
+var URLNAME = qs.get("name") || "", URLAGE = parseInt(qs.get("age"), 10) || 0, URLMSG = qs.get("msg") || "";
+
+// ---- twinkling stars ----
+for (var i = 0; i < 70; i++) {
+  var s = document.createElement("div");
+  s.className = "star";
+  s.style.left = Math.random() * 100 + "vw"; s.style.top = Math.random() * 100 + "vh";
+  s.style.animationDelay = Math.random() * 3 + "s";
+  document.body.appendChild(s);
+}
+
+// ---- start: build the cake ----
+function start() {
+  NAME = $("name").value.trim() || URLNAME || "Friend";
+  AGE = parseInt($("age").value, 10) || URLAGE || 5;
+  AGE = Math.max(1, Math.min(15, AGE));
+  $("title").textContent = "Happy Birthday, " + NAME + "! 🎉";
+  $("setup").hidden = true; $("scene").hidden = false;
+  for (var i = 0; i < AGE; i++) {
+    var c = document.createElement("div");
+    c.className = "candle"; c.innerHTML = '<div class="flame"></div>';
+    c.onclick = function(){ blow(this); };
+    $("candles").appendChild(c); left++;
+  }
+}
+if (URLNAME) { $("name").value = URLNAME; if (URLAGE) $("age").value = URLAGE; start(); }
+
+function blow(c) {
+  if (c.classList.contains("out") || finished) return;
+  c.classList.add("out"); left--;
+  if (left === 0) finale();
+}
+
+// ---- real blowing with the microphone ----
+async function useMic() {
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    var an = actx.createAnalyser(); an.fftSize = 512;
+    actx.createMediaStreamSource(micStream).connect(an);
+    var buf = new Uint8Array(an.fftSize), last = 0;
+    $("mic").hidden = true; $("hint").textContent = "Listening… blow towards your mic! 🌬️";
+    (function check() {
+      if (finished) return;
+      an.getByteTimeDomainData(buf);
+      var sum = 0; for (var i = 0; i < buf.length; i++) { var v = (buf[i] - 128) / 128; sum += v * v; }
+      if (Math.sqrt(sum / buf.length) > THRESH && Date.now() - last > 450) {
+        last = Date.now();
+        var lit = document.querySelector(".candle:not(.out)"); if (lit) blow(lit);
+      }
+      requestAnimationFrame(check);
+    })();
+  } catch (e) { $("hint").textContent = "Microphone not available. Just tap the candles!"; }
+}
+
+// ---- the big moment ----
+function finale() {
+  finished = true;
+  if (micStream) micStream.getTracks().forEach(function(t){ t.stop(); });
+  document.body.classList.add("dim");
+  $("hint").textContent = "Close your eyes and make a wish… 🤫";
+  setTimeout(function () {
+    document.body.classList.remove("dim"); $("hint").hidden = true;
+    var wishes = [
+      "May this year bring you big ideas and bigger wins.",
+      "Here’s to new skills, good friends and great adventures.",
+      "Wishing you a year of growth, laughter and good luck.",
+      "May every goal you set this year come true."
+    ];
+    $("card").classList.add("show");
+    typeText($("msg"), URLMSG || wishes[Math.floor(Math.random() * wishes.length)]);
+    confetti(); burst(W * .3, H * .3); burst(W * .7, H * .25); burst(W * .5, H * .4);
+    setInterval(function(){ burst(W * (.1 + Math.random() * .8), H * (.1 + Math.random() * .45)); }, 900);
+    setInterval(confetti, 7000);
+    if (soundOn) tune();
+  }, 2800);
+}
+
+function typeText(el, text) {
+  var n = 0, t = setInterval(function(){ el.textContent = text.slice(0, ++n); if (n >= text.length) clearInterval(t); }, 40);
+}
+
+// ---- fireworks and confetti on a canvas ----
+var cv = $("fx"), cx = cv.getContext("2d"), W, H, ps = [];
+function size(){ W = cv.width = innerWidth; H = cv.height = innerHeight; }
+addEventListener("resize", size); size();
+function burst(x, y) {
+  var hue = Math.random() * 360;
+  for (var i = 0; i < 70; i++) {
+    var a = Math.random() * 6.283, sp = 1 + Math.random() * 5;
+    ps.push({ k: "p", x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, c: "hsl(" + (hue + Math.random() * 40) + ",100%,60%)" });
+  }
+}
+function confetti() {
+  for (var i = 0; i < 120; i++)
+    ps.push({ k: "c", x: Math.random() * W, y: -20 - Math.random() * H * .5, vx: Math.random() * 2 - 1, vy: 2 + Math.random() * 3, life: 1.6, rot: Math.random() * 6, vr: Math.random() * .2 - .1, c: "hsl(" + Math.random() * 360 + ",90%,60%)" });
+}
+(function loop() {
+  cx.clearRect(0, 0, W, H);
+  ps = ps.filter(function (p) { return p.life > 0 && p.y < H + 30; });
+  ps.forEach(function (p) {
+    p.x += p.vx; p.y += p.vy; cx.fillStyle = p.c;
+    if (p.k === "p") { p.vy += .06; p.life -= .012; cx.globalAlpha = Math.max(p.life, 0); cx.beginPath(); cx.arc(p.x, p.y, 2.5, 0, 6.283); cx.fill(); }
+    else { p.rot += p.vr; p.life -= .002; cx.globalAlpha = 1; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.fillRect(-4, -7, 8, 14); cx.restore(); }
+  });
+  cx.globalAlpha = 1; requestAnimationFrame(loop);
+})();
+document.addEventListener("pointerdown", function (e) { if (finished) burst(e.clientX, e.clientY); });
+
+// ---- sound: the birthday tune, played with code ----
+function tune() {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume();
+    var notes = [[262,.75],[262,.25],[294,1],[262,1],[349,1],[330,2],[262,.75],[262,.25],[294,1],[262,1],[392,1],[349,2],
+                 [262,.75],[262,.25],[523,1],[440,1],[349,1],[330,1],[294,1],[466,.75],[466,.25],[440,1],[349,1],[392,1],[349,2]];
+    var t = actx.currentTime + .2;
+    notes.forEach(function (n) {
+      var o = actx.createOscillator(), g = actx.createGain(), d = n[1] * .42;
+      o.type = "triangle"; o.frequency.value = n[0];
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.25, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + d + .05); t += d;
+    });
+  } catch (e) {}
+}
+function toggleSound() { soundOn = !soundOn; $("snd").textContent = soundOn ? "🔊 Sound on" : "🔇 Sound off"; if (soundOn) tune(); }
+
+// ---- share: a link that opens the cake for someone else ----
+function share() {
+  var u = location.origin + location.pathname + "?name=" + encodeURIComponent(NAME) + "&age=" + AGE;
+  var box = $("link"); box.value = u; box.hidden = false; box.select();
+  try { navigator.clipboard.writeText(u).then(function(){ $("sh").textContent = "✓ Link copied"; }); } catch (e) {}
+}
+</script>
+</body>
+</html>
